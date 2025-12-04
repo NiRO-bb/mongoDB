@@ -6,6 +6,7 @@ import com.example.mongodb.ipr.exception.PatientUpdateException;
 import com.mongodb.client.ClientSession;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -81,7 +82,14 @@ public class PatientService {
      */
     public Optional<Patient> save(Patient patient) {
         if (!isPatientArchived(patient.getId())) {
-            if(patientCollection.insertOne(patient).wasAcknowledged()) {
+            if(patientCollection.updateOne(
+                    Filters.eq("_id", patient.getId()),
+                    Updates.combine(
+                            Updates.set("name", patient.getName()),
+                            Updates.set("birthDate", patient.getBirthDate())
+                    ),
+                    new UpdateOptions().upsert(true)
+                    ).wasAcknowledged()) {
                 return Optional.of(patient);
             }
         }
