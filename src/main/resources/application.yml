@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: Clinic
+  data:
+    mongodb:
+      uri: ${SPRING.DATA.MONGODB.URI}
